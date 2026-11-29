@@ -62,8 +62,10 @@ public class OrderService {
     private Customer resolveCustomer(CreateOrderRequest request) {
         Customer candidate = new Customer(
                 request.customerFullName(), request.customerAddress(), request.customerPhone());
+        customerRepository.insertIfAbsent(
+                candidate.getFirstName(), candidate.getLastName(), candidate.getAddress(), candidate.getPhone());
         return customerRepository.findByFirstNameAndLastName(candidate.getFirstName(), candidate.getLastName())
-                .orElseGet(() -> customerRepository.save(candidate));
+                .orElseThrow();
     }
 
     private List<OrderLine> resolveLines(List<CreateOrderRequest.Item> items) {
