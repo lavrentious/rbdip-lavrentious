@@ -17,7 +17,6 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final CustomerRepository customerRepository;
     private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
     private final OrderNotificationService notificationService;
     private final PricingCalculator pricingCalculator;
 
@@ -26,14 +25,12 @@ public class OrderService {
             ProductRepository productRepository,
             CustomerRepository customerRepository,
             OrderRepository orderRepository,
-            OrderItemRepository orderItemRepository,
             OrderNotificationService notificationService,
             PricingCalculator pricingCalculator) {
         this.orderValidator = orderValidator;
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
         this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
         this.notificationService = notificationService;
         this.pricingCalculator = pricingCalculator;
     }
@@ -48,15 +45,15 @@ public class OrderService {
                 request.customerType() == null ? DEFAULT_CUSTOMER_TYPE : request.customerType(),
                 request.couponCode());
 
-        Order order = orderRepository.save(new Order(resolveCustomer(request), Order.STATUS_NEW));
-
+        Order order = new Order(resolveCustomer(request), Order.STATUS_NEW);
         for (OrderLine line : lines) {
-            orderItemRepository.save(new OrderItem(order.getId(), line.product(), line.quantity()));
+            order.addItem(line.product(), line.quantity());
         }
+        Order savedOrder = orderRepository.save(order);
 
-        notificationService.sendConfirmationEmail(request.customerFullName(), order.getId(), total);
+        notificationService.sendConfirmationEmail(request.customerFullName(), savedOrder.getId(), total);
 
-        return order;
+        return savedOrder;
     }
 
     private Customer resolveCustomer(CreateOrderRequest request) {
