@@ -30,9 +30,9 @@ public class Customer {
     }
 
     public Customer(String fullName, String address, String phone) {
-        String[] nameParts = fullName.trim().split("\\s+", 2);
-        this.firstName = nameParts[0];
-        this.lastName = nameParts.length > 1 ? nameParts[1] : "";
+        CustomerName name = CustomerName.fromFullName(fullName);
+        this.firstName = name.firstName();
+        this.lastName = name.lastName();
         this.address = address;
         this.phone = phone;
     }
